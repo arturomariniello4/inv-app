@@ -2,6 +2,7 @@
 // each company's current logo from Wikidata / Wikimedia Commons or its own website.
 // Ticker -> file in this folder. A company not listed keeps its score shape in the Ideas list.
 const LOGOS = {
+  ACN: "ACN.png",
   AMD: "AMD.png",
   AMZN: "AMZN.ico",
   ASML: "ASML.ico",
@@ -9,10 +10,13 @@ const LOGOS = {
   AVGO: "AVGO.png",
   BCS: "BCS.png",
   BNP: "BNP.ico",
+  CSCO: "CSCO.png",
   CVX: "CVX.png",
   DB: "DB.png",
   ERF: "ERF.ico",
   GOOGL: "GOOGL.png",
+  HO: "HO.png",
+  HON: "HON.png",
   HSBC: "HSBC.png",
   ING: "ING.ico",
   KBC: "KBC.png",
