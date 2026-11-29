@@ -326,24 +326,41 @@ function setupBanner() {
   return `<div class="banner">Notifications are off on this phone. <button data-go="settings">Turn them on</button></div>`;
 }
 function notifState() {
-  if (subscribed) return `<div class="kv"><span>This phone</span><span>On</span></div>`;
+  if (subscribed) return `<div class="kv"><span>This phone</span><span>On</span></div>
+    <p class="muted">Not getting notifications even though this says On? Reset makes a brand-new link for this phone.</p>
+    <button id="resub" class="btn">Reset notifications</button>${subOut()}`;
   if (!standalone()) return "<p>First add INV to your Home Screen: tap Share, then 'Add to Home Screen', and open it from there.</p>";
   if (!pushOk()) return "<p>This browser cannot receive web notifications.</p>";
   return `<p>Allow notifications so alerts, the 22:30 briefing and the Saturday report reach this phone.</p>
-    <button id="subscribe" class="btn">Allow notifications</button>
-    <div id="sub-out" class="hidden"><p>Copy this into the repository secret <b>INV_PUSH_SUBSCRIPTIONS</b>, inside square brackets: [ ... ]</p>
+    <button id="subscribe" class="btn">Allow notifications</button>${subOut()}`;
+}
+function subOut() {
+  return `<div id="sub-out" class="hidden"><p>Copy this into the repository secret <b>INV_PUSH_SUBSCRIPTIONS</b>, inside square brackets: [ ... ], replacing what is there.</p>
     <textarea id="sub-json" readonly></textarea><button id="copy" class="btn">Copy</button></div>`;
+}
+// A brand-new subscription. subscribe() hands back the existing one when there is one, even when Apple has
+// stopped delivering to it (27 Nov 2026: every push accepted with 201, none reached the phone), so a reset
+// unsubscribes first.
+async function newSubscription(fresh) {
+  if (fresh) { const old = await reg.pushManager.getSubscription(); if (old) await old.unsubscribe(); }
+  const b64 = window.INV_CONFIG.vapidPublicKey;
+  const raw = atob((b64 + "=".repeat((4 - (b64.length % 4)) % 4)).replace(/-/g, "+").replace(/_/g, "/"));
+  const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, (c) => c.charCodeAt(0)) });
+  $("sub-json").value = JSON.stringify(sub);
+  $("sub-out").classList.remove("hidden");
 }
 function wireSetup() {
   const b = $("subscribe");
   if (b) b.onclick = async () => {
     if ((await Notification.requestPermission()) !== "granted") { b.outerHTML = "<p>Notifications were not allowed. You can allow them in Settings, Notifications, INV.</p>"; return; }
-    const b64 = window.INV_CONFIG.vapidPublicKey;
-    const raw = atob((b64 + "=".repeat((4 - (b64.length % 4)) % 4)).replace(/-/g, "+").replace(/_/g, "/"));
-    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, (c) => c.charCodeAt(0)) });
-    $("sub-json").value = JSON.stringify(sub);
-    $("sub-out").classList.remove("hidden");
+    await newSubscription(false);
     b.classList.add("hidden");
+  };
+  const r = $("resub");
+  if (r) r.onclick = async () => {
+    r.disabled = true; r.textContent = "Resetting…";
+    try { await newSubscription(true); r.classList.add("hidden"); }
+    catch (err) { r.disabled = false; r.textContent = "Reset notifications"; r.insertAdjacentHTML("afterend", `<p>Reset failed: ${esc(String(err).slice(0, 120))}</p>`); }
   };
   const c = $("copy");
   if (c) c.onclick = async () => {
