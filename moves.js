@@ -138,9 +138,14 @@ function entryBox(m) {
   const rows = Object.entries(e.p || {}).map(([k, [pts, txt]]) => `<div class="erow"><span class="en">${NAMES[k]}</span>
     <span class="ed">${dots(pts)}</span><span class="et">${esc(txt)}</span></div>`).join("");
   const verdict = e.s >= 5 ? "Good entry: buy" : e.s >= 3 ? "Mixed entry: buy in 2 steps" : "Poor entry: wait";
-  return `<div class="mbox"><h3>Entry timing · ${e.s}/6</h3><p class="ev">${verdict}</p>${rows}
+  // Ratios (P/E, EV/EBITDA, P/FCF, PEG or P/B against peers) and analysts: they move the score by a point at most.
+  const sign = (p) => (p > 0 ? "+1" : p < 0 ? "−1" : "±0");
+  const extra = (e.r ? `<div class="erow"><span class="en">Ratios</span><span class="ed">${esc(e.r[0])}</span><span class="et">${esc(e.r[1])}</span></div>` : "")
+    + (e.an ? `<div class="erow"><span class="en">Analysts</span><span class="ed">${sign(e.an[0])}</span><span class="et">${esc(e.an[1])}</span></div>` : "");
+  return `<div class="mbox"><h3>Entry timing · ${e.s}/6</h3><p class="ev">${verdict}</p>${rows}${extra}
     ${e.a ? `<p class="muted">${esc(e.a)}</p>` : ""}${e.tr ? `<div class="kv"><span>Waiting for</span><span>${esc(e.tr)}</span></div>` : ""}
-    <p class="muted">5-6 buy, 3-4 buy in 2 steps, 0-2 wait. A good company still needs a fair price, an up trend and a calm market.</p></div>`;
+    <p class="muted">5-6 buy, 3-4 buy in 2 steps, 0-2 wait. A good company still needs a fair price, an up trend and a calm market.
+    Ratios move Price by a point; analysts move the score by a point at most and never turn a wait into a buy.</p></div>`;
 }
 
 // The paper track record: every Buy followed on paper from the last close, scored against the World ETF.
