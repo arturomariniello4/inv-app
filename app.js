@@ -268,6 +268,20 @@ function settingsView() {
   });
 }
 
+// Pushes stopped reaching this phone? (27 Nov 2026: Apple said 201, nothing arrived.) The banner then sits on
+// every screen until a reset brings receipts back. Shown only when this phone is subscribed: otherwise the usual
+// "Notifications are off" banner says what to do.
+async function checkDelivery() {
+  try {
+    const res = await fetch("live/health.json?t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) return;
+    const doc = await res.json();
+    const line = (doc.lines || []).find((l) => l.id === "OPS-DEADSUB");
+    const dead = line && !line.ok ? { since: line.since || "" } : null;
+    if (!!dead !== !!pushDead) { pushDead = dead; goHash(location.hash); }
+  } catch (_) {}
+}
+
 // Each run publishes live/health.json next to the app (machine state only: times and problem kinds).
 async function machineHealth() {
   const el = $("mhealth");
@@ -320,8 +334,10 @@ let reg = null;
 const standalone = () => window.navigator.standalone || matchMedia("(display-mode: standalone)").matches;
 const pushOk = () => "serviceWorker" in navigator && "PushManager" in window;
 let subscribed = false;
+let pushDead = null;          // the OPS-DEADSUB line when pushes stopped reaching this phone (inv/ops/deadsub.py)
 
 function setupBanner() {
+  if (subscribed && pushDead) return `<div class="banner">Notifications stopped reaching this phone${pushDead.since ? " on " + esc(when(pushDead.since)) : ""}. <button data-go="settings">Reset notifications</button></div>`;
   if (subscribed) return "";
   return `<div class="banner">Notifications are off on this phone. <button data-go="settings">Turn them on</button></div>`;
 }
@@ -501,4 +517,5 @@ if ("serviceWorker" in navigator) {
   }
   goHash(location.hash);
   refreshLive();                                           // the hourly market prices (snapshot.js)
+  checkDelivery();                                         // pushes still reaching this phone? (banner)
 })();
