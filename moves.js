@@ -25,7 +25,7 @@ function mvSub(m) {
   const bits = [];
   if (m.h != null) bits.push(`you hold ${typeof pfMoney === "function" ? pfMoney(m.h, "EUR") : m.h + " €"}`);
   else if (KIND[m.k]) bits.push(KIND[m.k]);
-  if (m.ro && m.k === "stock") bits.push(m.ro === "core" ? "core pick" : "satellite");
+  if (m.ro && m.k === "stock") bits.push(m.ro === "core" ? "satellite, quality company" : "satellite, speculative");
   return bits.join(" · ");
 }
 function mvEntry(m) {
