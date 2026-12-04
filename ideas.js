@@ -165,13 +165,14 @@ function valueBar(c) {
     <p>Price <b>${num(d.px)} ${esc(d.cur)}</b> (${esc(d.asof)}) is ${where}.</p></div>`;
 }
 
-function cases(c) {
+function cases(c, gb) {
   const d = c.d, plus = (c.dr || []).filter((x) => x[0] === "+").map((x) => x[1]);
   const minus = (c.dr || []).filter((x) => x[0] === "-").map((x) => x[1]).concat(c.gap ? [c.gap] : [], c.flags || []);
   const up = [`If sales grow ${pct(d.gr.u)} a year: about ${pct(c.er.u)} a year for you`].concat(plus);
   const down = [`If growth slows to ${pct(d.gr.c)}: about ${pct(c.er.c)} a year`].concat(d.ig != null ? [`The price already assumes ${pct(d.ig, 0)} growth for ten years`] : [], minus);
   const li = (a) => a.slice(0, 4).map((t) => `<li>${esc(t)}</li>`).join("");
-  return `<div class="rr"><div><h5 class="up">Bull case</h5><ul class="plain">${li(up)}</ul></div><div><h5 class="down">Bear case</h5><ul class="plain">${li(down)}</ul></div></div>`;
+  const basis = gb && gb[0] ? `<p class="muted fine">${esc(gb[0])}${gb[1] ? ` · <a href="${esc(safeUrl(gb[1]))}" target="_blank" rel="noopener">source</a>` : ""}.</p>` : "";
+  return `<div class="rr"><div><h5 class="up">Bull case</h5><ul class="plain">${li(up)}</ul></div><div><h5 class="down">Bear case</h5><ul class="plain">${li(down)}</ul></div></div>${basis}`;
 }
 
 function checks(c) {
@@ -204,7 +205,7 @@ function ideaDetail(cache, ticker) {
     : '<p class="muted">No filings in the last four months that move the ranking.</p>';
   view().innerHTML = head + `
     <section class="isec"><h4>Price and value range <span>at your ${pct(c.hur, 0)} bar</span></h4><div class="box">${valueBar(c)}</div></section>
-    <section class="isec"><h4>Bull and bear case</h4><div class="box">${cases(c)}</div></section>
+    <section class="isec"><h4>Bull and bear case</h4><div class="box">${cases(c, doc.gb)}</div></section>
     <section class="isec"><h4>Screen, in plain words <span>Stage 1 of your checklist</span></h4><div class="box">${checks(c)}</div></section>
     <section class="isec"><h4>Key figures</h4><div class="box">${(d.m || []).map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("") || '<p class="muted">Not enough figures yet.</p>'}
       ${d.cy != null ? `<div class="kv"><span>Cash yield (${esc(d.yk)})</span><span>${pct(d.cy)}</span></div>` : ""}
