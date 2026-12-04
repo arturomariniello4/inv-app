@@ -517,5 +517,6 @@ if ("serviceWorker" in navigator) {
   }
   goHash(location.hash);
   refreshLive();                                           // the hourly market prices (snapshot.js)
+  refreshMacro();                                          // Macro now: official figures, about daily (snapshot.js)
   checkDelivery();                                         // pushes still reaching this phone? (banner)
 })();

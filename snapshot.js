@@ -90,8 +90,50 @@ async function refreshLive() {
 function liveTicker(lv) {
   return `<div data-live-ticker>${ticker(lv.figures)}${liveNote(lv)}</div>`;
 }
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refreshLive(); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { refreshLive(); refreshMacro(); } });
 setInterval(refreshLive, 10 * 60e3);
+
+// ---- Macro now (plan step 5299, 2 Dec 2026) -------------------------------------------------
+// live/macro.json: rates, inflation, jobs, credit, the euro and oil from official sources, read about once a day.
+// Each row: the level and its date, the 3-month direction and where it sits in the last 20 years. No forecast.
+let macro = null;
+try { macro = JSON.parse(localStorage.getItem("inv-macro") || "null"); } catch (_) { macro = null; }
+const ARROW = { up: "▲", down: "▼", flat: "▶" };
+function macroVal(f) {
+  if (f.value == null) return "—";
+  if (f.id === "eurusd") return f.value.toFixed(4);
+  if (f.id === "credit") return (f.value > 0 ? "+" : "") + f.value.toFixed(1) + "%";
+  if (f.unit === "$") return "$" + Math.round(f.value);
+  return f.value.toFixed(2) + "%";
+}
+function macroBox() {
+  if (!macro || !macro.figures) return "";
+  let area = "";
+  const rows = macro.figures.map((f) => {
+    const head = f.area !== area ? `<tr class="ma"><td colspan="4">${esc(area = f.area)}</td></tr>` : "";
+    const pct = f.pct_20y == null ? "" : `<i style="width:${Math.round(f.pct_20y * 100)}%"></i><small>${Math.round(f.pct_20y * 100)}</small>`;
+    const when = f.as_of ? new Date(f.as_of + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "";
+    return head + `<tr><td><a href="${esc(safeUrl(f.url))}" target="_blank" rel="noopener">${esc(f.name)}</a><span>${esc(f.source)}${when ? " · " + esc(when) : ""}${f.stale ? " · old" : ""}</span></td>
+      <td>${esc(macroVal(f))}</td><td class="${esc(f.direction || "")}">${ARROW[f.direction] || ""}</td><td class="pc">${pct}</td></tr>`;
+  }).join("");
+  return `<details class="fold macro" data-macro><summary>Macro now <span class="muted">· ${esc(macro.summary.replace(/^Backdrop: /, ""))}</span></summary>
+    <table><tr class="mh"><th></th><th>Now</th><th>3 mo</th><th>vs 20 yrs</th></tr>${rows}</table>
+    <p class="upd">Bar: share of the last 20 years below today's level. Official sources; tap a name for its page. No forecast.</p></details>`;
+}
+async function refreshMacro() {
+  try {
+    const res = await fetch("live/macro.json?t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) return;
+    const doc = await res.json();
+    if (!doc.updated || (macro && macro.updated >= doc.updated)) return;
+    macro = doc;
+    try { localStorage.setItem("inv-macro", JSON.stringify(doc)); } catch (_) {}
+    const box = document.querySelector("[data-macro]"), slot = document.querySelector("[data-macro-slot]");
+    const open = box && box.open;
+    if (box) box.outerHTML = macroBox(); else if (slot) slot.innerHTML = macroBox();
+    if (open) document.querySelector("[data-macro]").open = true;
+  } catch (_) {}
+}
 
 function snapshotPage(latest) {
   const doc = latest.doc, s = doc.snapshot, lv = liveFor(latest), md = lv ? lv.mood : s.mood;
@@ -104,6 +146,7 @@ function snapshotPage(latest) {
     <section class="sec"><div class="sec-h"><h3>What happened</h3><button data-full="1">All ${s.stories} stories ›</button></div>
       ${s.lines.map((l, i) => snapLine(l, i)).join("") || '<p class="muted">Nothing passed the importance bar today.</p>'}</section>
     <div class="abox${(s.attention || []).length ? " on" : ""}"><h4>Needs your attention</h4>${att}</div>
+    <div class="mslot" data-macro-slot>${macroBox()}</div>
     <div class="duo">${sinceBox(latest.id)}${ideasBox()}</div>
     <button class="full" data-full="1">Read the full briefing ›</button>
     <p class="last">${esc(doc.last_line || "Information only. You decide and place every order.")}</p>`;
