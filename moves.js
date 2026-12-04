@@ -84,6 +84,7 @@ function moveCard(id) {
     <div class="mtitle">${mvChip(m.mv, true)}<div><h1>${esc(m.n)}</h1><div class="muted">${esc(sub)}</div></div></div>
     ${m.ch ? `<div class="chg">Changed: was ${esc(m.ch.f || "new")} · ${esc(when(m.ch.at))}</div>` : ""}
     <div class="mbox"><h3>In one line</h3><p>${esc(m.l)}</p></div>
+    ${whyNowBox(m)}
     ${typeof priceBox === "function" ? priceBox(m.i) : ""}
     ${tickerBox(m)}
     ${entryBox(m)}
@@ -98,6 +99,20 @@ function moveCard(id) {
     ${m.k === "stock" ? `<button class="row" data-idea="${esc(m.i)}"><span><div class="t">Full company analysis</div>
       <div class="muted">Checks, grades, value range, statements</div></span><span class="chev">›</span></button>` : ""}
     <p class="muted note">Advice only. You place every order yourself.</p></div>`;
+}
+
+// Why now, not yesterday or tomorrow (plan step 5300): what changed since the last list, the next dated event,
+// what waiting would buy. It explains timing; it never changes the move.
+function whyNowBox(m) {
+  const w = m.wn;
+  if (!w) return "";
+  const pd = w.pd ? new Date(w.pd + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "";
+  const next = (w.n || []).map(([t, u, src]) => `<li>${u ? `<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t)}
+    <span class="muted">${esc(src)}</span></li>`).join("");
+  return `<div class="mbox whynow"><h3>Why now</h3>
+    <h4>Since ${esc(pd || "the last list")}</h4><ul>${(w.s || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+    <h4>Next dated event</h4>${next ? `<ul>${next}</ul>` : '<p class="muted">Nothing dated in the next 3 weeks.</p>'}
+    <h4>Wait or act?</h4><p>${esc(w.w)}</p></div>`;
 }
 
 // In the news: only confirmed reports (official source, two outlets or the company's own filing). News alone never
