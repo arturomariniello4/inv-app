@@ -61,7 +61,7 @@ function movesView() {
   if (k.hy_oas_chg_3m != null) gauges.push(`credit spreads ${k.hy_oas_chg_3m >= 1 ? "widening" : "steady"}`);
   else if (k.hy_proxy_3m != null) gauges.push(`credit ${k.hy_proxy_3m <= -0.035 ? "stressed" : "steady"}`);
   const mood = (d.mood && d.mood.t) || gauges.length ? `<div class="mood-box">${d.mood && d.mood.t ? `<b>${esc(d.mood.t)}</b>` : ""}
-    ${d.mood && d.mood.l ? `<div>${esc(d.mood.l)}</div>` : ""}${gauges.length ? `<div class="gauges">Market: ${esc(gauges.join(" · "))}</div>` : ""}${k.hy_oas_chg_3m != null ? `<div class="muted fine">Credit spread data: this product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.</div>` : ""}</div>` : "";
+    ${d.mood && d.mood.l ? `<div>${esc(d.mood.l)}</div>` : ""}${gauges.length ? `<div class="gauges">Market: ${esc(gauges.join(" · "))}</div>` : ""}${k.hy_oas_chg_3m != null ? `<div class="muted fine">Credit spread data (grade A, FRED): this product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.</div>` : ""}</div>` : "";
   const paper = d.pu ? `<p class="paper">Paper trading until ${esc(new Date(d.pu).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }))}:
     every Buy is followed in the paper portfolio first.</p>` : "";
   const tr = d.tr ? trackBox(d.tr) : "";
