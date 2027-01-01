@@ -44,10 +44,14 @@ const LOGOS = {
   SAN: "SAN.png",
   SAP: "SAP.png",
   SHEL: "SHEL.png",
+  SONY: "SONY.png",
   SPOT: "SPOT.ico",
   SU: "SU.png",
+  TM: "TM.png",
   TSM: "TSM.png",
   TTE: "TTE.png",
   UBS: "UBS.png",
+  UNH: "UNH.png",
+  V: "V.png",
   XOM: "XOM.png"
 };
