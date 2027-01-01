@@ -53,5 +53,6 @@ const LOGOS = {
   UBS: "UBS.png",
   UNH: "UNH.png",
   V: "V.png",
+  WMT: "WMT.png",
   XOM: "XOM.png"
 };
