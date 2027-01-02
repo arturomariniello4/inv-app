@@ -126,7 +126,7 @@
   }).observe(document.getElementById("view"), { childList: true });
 
   // ---- SpotlightCard: a touch lights the card where the finger is and presses it in ----------------
-  const PRESS = ".acts button,.hbtn,.mfil button,.mrow,.card,.row,.sline,.sbox,.abox,.dayline,.fb-b,.btn,.full,.rrow,.phero,.grid button.d,.newstabs button,.seg3 button,.back";
+  const PRESS = ".acts button,.jump button,.tick,.hbtn,.mfil button,.mrow,.card,.row,.sline,.sbox,.abox,.dayline,.fb-b,.btn,.full,.rrow,.phero,.grid button.d,.newstabs button,.seg3 button,.back";
   let pressed = null;
   function release() {
     const el = pressed;

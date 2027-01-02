@@ -400,7 +400,7 @@ const TAB_OF = { moves: "moves", move: "moves", portfolio: "portfolio", today: "
   industries: "more", industry: "more" };
 function navOn(screen) {
   const t = TAB_OF[screen] || null;
-  document.body.dataset.tab = t || "today";                // look.css: each tab has its own colours
+  document.body.dataset.hue = t || "today";                // look.css: each tab has its own colours
   document.body.dataset.screen = screen || "open";
   const th = { moves: "#3a40c4", portfolio: "#006b50", today: "#b84e00", more: "#005f96" }[t || "today"];
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.content = th; });

@@ -35,6 +35,11 @@ function actions(list) {
   return `<div class="acts">${list.map(([ic, label, attr]) => `<button ${attr}><i>${icon(ic)}</i>${esc(label)}</button>`).join("")}</div>`;
 }
 
+// Quick jumps at the top of a long card: [id of the part, label].
+function jumps(list) {
+  return `<div class="jump">${list.map(([id, t]) => `<button data-jump="#${id}">${esc(t)}</button>`).join("")}</div>`;
+}
+
 // Filter chips over the move list (Buy, Sell, Wait...); a tap hides the other rows, nothing is stored.
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-mfilter]");

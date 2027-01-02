@@ -40,6 +40,9 @@ account value to hide amounts.
 Your buying plan (`plan.js`) opens the Moves tab: euros per fund, the Trading 212 ticker and the next buying days.
 The monthly amount and the buying day are typed on the phone and never leave it.
 
+The plan is also a checklist: a tick per fund and month in `localStorage` (`inv-plan-done`), never sent anywhere; the
+month's euros are fixed by its first tick. The list shows one plain line per move (`mvShort` in `moves.js`): a new
+guard or company check in the engine needs its line there (`tests/app/checklist.test.mjs` fails until it has one).
 The look (`look.css`, `look.js`): each tab has its own colours behind the top, one big figure, round shortcuts,
 round pictures for funds and companies, soft cards and a floating tab bar. It only restyles the screens; no data is
 read or changed there.
