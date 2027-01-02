@@ -301,6 +301,14 @@
     .mbox p { margin:0; } .mbox ul { margin:0; padding-left:18px; } .mbox li { margin:3px 0; }
     .mbox .kv { padding:5px 0; border-top:1px solid var(--line); font-size:14px; } .mbox .kv:first-of-type { border-top:0; }
     .mbox .ok { color:var(--up) !important; font-weight:700; } .mbox .no { color:var(--down) !important; font-weight:700; }
+    /* Your buying plan (plan.js) */
+    .plan h4 { margin:10px 0 2px; font-size:12.5px; color:var(--ink2); } .plan li { margin:2px 0; }
+    .pin { display:flex; justify-content:space-between; gap:12px; margin:6px 0; } .pin label { font-size:13px; color:var(--ink2); }
+    .pin input, .pin select { font:700 17px var(--sans); color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:6px 8px; }
+    .pin input { width:86px; } .peuro { white-space:nowrap; font-weight:700; }
+    .bprows { margin-top:6px; } .bprow { display:grid; grid-template-columns:68px 1fr auto; gap:10px; align-items:center; width:100%; text-align:left; padding:8px 0; border-top:1px solid var(--line); }
+    .bprow > .peur { grid-area:1/1; } .bprow > span { grid-area:1/2; min-width:0; } .bprow > .chev { grid-area:1/3; justify-self:end; }
+    .bprow .peur { font-size:19px; } .bprow .muted { display:block; font-size:12px; }
     .note { text-align:center; margin:14px 0 20px; }
     .gauges { font-size:12.5px; color:var(--muted); margin-top:4px; }
     .erow { display:grid; grid-template-columns:58px 34px 1fr; gap:6px; padding:5px 0; border-top:1px solid var(--line); font-size:13.5px; align-items:baseline; }
@@ -419,9 +427,10 @@
   <script src="ideas.js?v=motion4"></script>
   <script src="snapshot.js?v=macro1"></script>
   <script src="calendar.js?v=motion4"></script>
-  <script src="portfolio.js?v=chart1"></script>
+  <script src="portfolio.js?v=plan1"></script>
   <script src="charts.js?v=chart1"></script>
-  <script src="moves.js?v=whynow1"></script>
+  <script src="plan.js?v=plan1"></script>
+  <script src="moves.js?v=plan1"></script>
   <script src="feedback.js?v=motion4"></script>
   <script src="app.js?v=macro1"></script>
   <script src="swipe.js?v=chart1"></script>

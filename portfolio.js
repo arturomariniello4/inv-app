@@ -3,7 +3,7 @@
 // so it is only ever readable on this phone; the public app files hold none of it.
 // Loaded before app.js, which supplies esc, bar, when and briefings. Information only: the app never trades.
 const SLEEVE = { core: "Core", satellite: "Satellite" };
-const CLASS = { global_equity: "World shares", euro_govt_3_7y: "Euro govt bonds", gold: "Gold", quality_stock: "Quality share",
+const CLASS = { global_equity: "World shares", us_equity: "S&P 500", euro_govt_3_7y: "Euro govt bonds", gold: "Gold", quality_stock: "Quality share",
   speculative_stock: "Speculative share", crypto: "Crypto", cash: "Cash" };
 const STATUS = { ok: ["OK", "y"], warn: ["Warn", "u"], act: ["Act", "n"], "no data": ["n/a", "u"] };
 let pfHide = false;

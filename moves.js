@@ -31,12 +31,14 @@ function mvSub(m) {
 function mvEntry(m) {
   const e = m.en;
   if (!e) return "";
-  if (e.gd) return { "cool-off": "Cool-off", "news": "Bad news: settling" }[e.gd] || "Falling knife";
+  if (e.gd) return { "cool-off": "Cool-off", "news": "Bad news: settling", "spread": "Spread rule",
+    "satellite room": "No satellite room" }[e.gd] || "Falling knife";
   return `Entry ${e.s}/6` + (e.st ? ` · in ${e.st} steps` : "");
 }
 function mvRow(m) {
   const size = m.sz && m.sz !== "keep" && m.sz !== "keep for now" && m.mv !== "WAIT" ? "Size: " + (m.en && m.en.st ? "half now, half in a month" : m.sz.split(";")[0]) : "";
-  const meta = [mvEntry(m), size, "Confidence " + m.c, m.p ? "paper" : ""]
+  const pl = m.k === "core" && m.mv === "BUY" ? planFor(movesLatest(), m.i) : null;    // plan.js: euros and day
+  const meta = [mvEntry(m), pl ? `€${pl.eur} of each €${pl.of} · next ${planDate(pl.next)}` : size, "Confidence " + m.c, m.p ? "paper" : ""]
     .filter(Boolean).join(" · ");
   return `<button class="mrow" data-move="${esc(m.i)}">${mvChip(m.mv)}<span>
     <div class="t">${esc(m.n)}${m.tk ? ` <span class="tk">${esc(m.tk.t)}</span>` : ""} <span class="muted">${esc(mvSub(m))}</span></div>
@@ -65,10 +67,11 @@ function movesView() {
   const paper = d.pu ? `<p class="paper">Paper trading until ${esc(new Date(d.pu).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }))}:
     every Buy is followed in the paper portfolio first.</p>` : "";
   const tr = d.tr ? trackBox(d.tr) : "";
+  const sp = d.sp ? spreadBox(d.sp) : "";
   const secs = d.s.filter(([, , ids]) => ids.length).map(([id, title, ids]) => `<section class="msec">
     <div class="msec-h"><span>${esc(title)}</span><span>${ids.length}</span></div>${ids.map((i) => by[i] ? mvRow(by[i]) : "").join("")}</section>`).join("");
   view().innerHTML = `<div class="mhead"><div class="muted">${esc(mvTime(d.u))}</div><h1>Your moves</h1></div>`
-    + setupBanner() + `<div class="wrap">${mood}${paper}${tr}${secs || '<p class="muted">Nothing to do today.</p>'}
+    + setupBanner() + `<div class="wrap">${mood}${paper}${planBox(d)}${tr}${secs}${sp}${secs ? "" : '<p class="muted">Nothing to do today.</p>'}
     <p class="muted note">Advice only. The app never trades; you place every order.</p></div>`;
 }
 
@@ -92,6 +95,7 @@ function moveCard(id) {
     ${m.yb && m.yb.length ? `<div class="mbox"><h3>Why buy or keep</h3>${list(m.yb)}</div>` : ""}
     <div class="mbox"><h3>Why not</h3>${list(m.yn)}</div>
     <div class="mbox"><h3>How much</h3><div class="kv"><span>Size</span><b>${esc(m.ls ? (m.sz || "").split(";")[0] : (m.sz || "n/a"))}</b></div>
+      ${planRows(m)}
       ${m.p ? '<div class="kv"><span>Paper first</span><span>yes, until month 3</span></div>' : ""}</div>
     ${gates ? `<div class="mbox"><h3>Rules checked</h3>${gates}</div>` : ""}
     ${m.ci ? `<div class="mbox"><h3>What would change this</h3><p>${esc(m.ci)}</p></div>` : ""}
@@ -99,6 +103,13 @@ function moveCard(id) {
     ${m.k === "stock" ? `<button class="row" data-idea="${esc(m.i)}"><span><div class="t">Full company analysis</div>
       <div class="muted">Checks, grades, value range, statements</div></span><span class="chev">›</span></button>` : ""}
     <p class="muted note">Advice only. You place every order yourself.</p></div>`;
+}
+
+// A core part's line of the buying plan (plan.js): its euros each month and the next buying day.
+function planRows(m) {
+  const p = m.k === "core" ? planFor(movesLatest(), m.i) : null;
+  return !p ? "" : `<div class="kv"><span>Each month</span><b>€${p.eur} of €${p.of}${p.set ? "" : " (example)"}</b></div>
+    <div class="kv"><span>Next buying day</span><b>${esc(planDate(p.next, true))}${p.paper ? " (on paper)" : ""}</b></div>`;
 }
 
 // Why now, not yesterday or tomorrow (plan step 5300): what changed since the last list, the next dated event,
@@ -187,4 +198,16 @@ function moreView() {
 function newsTabs(on) {
   const b = (go, label) => `<button data-go="${go}" class="${on === go ? "on" : ""}">${label}</button>`;
   return `<div class="newstabs">${b("today", "Today")}${b("alerts", "Alerts")}${b("reports", "Calendar")}</div>`;
+}
+
+// How spread the single stocks are (inv/spread.py, Artu 2026-12-06): sectors your kept stocks and Buy? picks cover,
+// what is missing, and how many good picks the spread rule held back. The All-World ETF already holds every sector.
+function spreadBox(s) {
+  const regions = Object.entries(s.r || {}).map(([r, n]) => `${r} ${n}`).join(" · ");
+  return `<details class="mbox spread"><summary><b>How spread</b> · ${esc(s.l.split(". ")[0].replace(/\.$/, ""))}</summary>
+    ${s.m && s.m.length ? `<div class="kv"><span>Not covered yet</span><span>${esc(s.m.join(", "))}</span></div>` : ""}
+    ${regions ? `<div class="kv"><span>Regions</span><span>${esc(regions)}</span></div>` : ""}
+    ${s.hb ? `<div class="kv"><span>Held back by the spread rule</span><span>${s.hb}</span></div>` : ""}
+    <p class="muted">At most one Buy? per sector and two per region, counting the stocks you keep, and never two that
+    move almost in step. The All-World ETF already holds every sector; this keeps the picks on top of it spread.</p></details>`;
 }

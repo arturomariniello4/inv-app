@@ -37,6 +37,9 @@ satellite room, the mix of the growth pot and the look-through dashboard. The da
 rides inside the evening briefing, so it reaches only this phone, encrypted; tap the
 account value to hide amounts.
 
+Your buying plan (`plan.js`) opens the Moves tab: euros per fund, the Trading 212 ticker and the next buying days.
+The monthly amount and the buying day are typed on the phone and never leave it.
+
 Charts (`charts.js`): the Portfolio tab opens with a line chart of the paper portfolio's gain or loss
 since paper trading began (24 Nov 2026), drawn against the same money in the World ETF, and can switch to
 the real Trading 212 account value from the read-only snapshots. Below it, every name on Your moves has a
