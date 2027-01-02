@@ -44,6 +44,10 @@ The look (`look.css`, `look.js`): each tab has its own colours behind the top, o
 round pictures for funds and companies, soft cards and a floating tab bar. It only restyles the screens; no data is
 read or changed there.
 
+Industries (`industries.js`, `industries.css`), under More: one page per industry with its stage (Lab, Trials, Departure,
+Rush, Settled), six signals with their sources, and what would prove it wrong. The text is `industries-data.js`, made by
+`inv-industries build` from `config/industries/`: edit the files there, not here. General research only, nothing personal.
+
 Charts (`charts.js`): the Portfolio tab opens with a line chart of the paper portfolio's gain or loss
 since paper trading began (24 Nov 2026), drawn against the same money in the World ETF, and can switch to
 the real Trading 212 account value from the read-only snapshots. Below it, every name on Your moves has a

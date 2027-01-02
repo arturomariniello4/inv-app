@@ -1,7 +1,7 @@
 // INV web app: a personal front page built from what arrives by push. Everything stays on this
 // phone (IndexedDB). Four tabs: Moves (home: what to buy, hold, sell or wait on and why, moves.js),
 // Portfolio (real positions and the risk check, portfolio.js), News (the briefing, alerts and the
-// calendar) and More (Research = Ideas and Radar, reports, settings). It never trades.
+// calendar) and More (Research = Ideas and Radar, Industries, reports, settings). It never trades.
 const DB = "inv", STORE = "messages";
 const $ = (id) => document.getElementById(id);
 const view = () => $("view");
@@ -396,7 +396,8 @@ function badge() {
 
 // Which of the four tab-bar buttons a screen belongs to.
 const TAB_OF = { moves: "moves", move: "moves", portfolio: "portfolio", today: "today", full: "today", story: "today",
-  alerts: "today", reports: "today", day: "today", more: "more", ideas: "more", idea: "more", radar: "more", settings: "more" };
+  alerts: "today", reports: "today", day: "today", more: "more", ideas: "more", idea: "more", radar: "more", settings: "more",
+  industries: "more", industry: "more" };
 function navOn(screen) {
   const t = TAB_OF[screen] || null;
   document.body.dataset.tab = t || "today";                // look.css: each tab has its own colours
@@ -435,6 +436,12 @@ async function go(tab, id) {
     if (msg && msg.doc && msg.doc.snapshot) storyCard(msg, Number(i)); else today();
     return badge();
   }
+  if (tab === "industry") {                                // one industry opened (industries.js)
+    navOn("industry");
+    history.replaceState(null, "", "#industry/" + encodeURIComponent(id));
+    industryView(id);
+    return badge();
+  }
   today.full = tab === "full";
   if (tab === "full") tab = "today";
   if (tab === "idea") {                                    // one company in the Ideas tab
@@ -444,7 +451,7 @@ async function go(tab, id) {
     return badge();
   }
   const views = { moves: movesView, today, alerts: alertsView, ideas: () => ideasView(cache), portfolio: portfolioView,
-    reports: calendarView, settings: settingsView, more: moreView };
+    reports: calendarView, settings: settingsView, more: moreView, industries: industriesView };
   if (!id && !views[tab]) tab = "moves";
   const name = id ? "open" : tab;
   navOn(id ? null : tab);
@@ -460,8 +467,10 @@ async function go(tab, id) {
 
 // Every tappable thing that moves between screens. route() does the move; swipe.js wraps it in a slide
 // and keeps the stack of screens behind, so Back and a swipe return to the screen you came from.
-const NAV = "[data-move],[data-idea],[data-seg],[data-sort],[data-radar],[data-story],[data-full],[data-day],[data-month],[data-tab],[data-go],[data-open]";
+const NAV = "[data-ind],[data-move],[data-idea],[data-seg],[data-sort],[data-radar],[data-story],[data-full],[data-day],[data-month],[data-tab],[data-go],[data-open]";
 function route(target) {
+  const ind = target.closest("[data-ind]");
+  if (ind) return go("industry", ind.dataset.ind);
   const mvEl = target.closest("[data-move]");
   if (mvEl) return go("move", mvEl.dataset.move);
   const idea = target.closest("[data-idea]"), seg = target.closest("[data-seg]"), sort = target.closest("[data-sort]");
@@ -484,9 +493,10 @@ function route(target) {
 // The screen a hash names (the address bar keeps it, so a screen can be reopened as it was).
 function goHash(hash, full) {
   const h = decodeURIComponent(String(hash || "").replace(/^#/, ""));
-  if (["today", "alerts", "ideas", "portfolio", "reports", "settings", "more", "moves"].includes(h)) return go(h);
+  if (["today", "alerts", "ideas", "portfolio", "reports", "settings", "more", "moves", "industries"].includes(h)) return go(h);
   if (h.startsWith("move/")) return go("move", h.slice(5));
   if (h.startsWith("ideas/")) return go("idea", h.slice(6));
+  if (h.startsWith("industry/")) return go("industry", h.slice(9));
   if (h.startsWith("radar/")) return go("radar", h.slice(6));
   if (h.startsWith("story/")) return go("story", h.slice(6));
   if (h.startsWith("day/")) return go("day", h.slice(4));

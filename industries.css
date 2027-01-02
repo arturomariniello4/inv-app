@@ -1,0 +1,16 @@
+/* Industries screens (industries.js). Colours and cards come from look.css. */
+body:is([data-screen="industries"],[data-screen="industry"]) { --wh:330px; }
+.ind-sub { margin:0 4px 14px; color:rgba(255,255,255,.95); font-size:14px; }
+.ind-gap { margin-top:8px !important; }
+.ind-row { display:grid; gap:8px; width:100%; text-align:left; padding:14px 0; border-top:1px solid var(--line); }
+.mbox h3 + .ind-row { border-top:0; padding-top:6px; }
+.ind-top { display:flex; justify-content:space-between; align-items:center; gap:10px; } .ind-top b { font-size:16px; font-weight:600; letter-spacing:-.01em; }
+.ind-n { font-size:13px; color:var(--ink2); font-weight:600; }
+.ind-chip, .ind-st { flex:none; font-size:12px; font-weight:600; padding:5px 11px; border-radius:99px; background:var(--paper); color:var(--ink2); }
+.ind-chip.trials, .ind-chip.lab { background:var(--tint); color:var(--accent); } .ind-chip.departure, .ind-st.good { background:var(--upbg); color:var(--up); }
+.ind-chip.rush, .ind-chip.stalled, .ind-st.mixed { background:var(--midbg); color:var(--mid); } .ind-st.weak { background:var(--downbg); color:var(--down); }
+.ind-track { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:4px; } .ind-track i { display:block; height:6px; border-radius:99px; background:var(--line); } .ind-track .on i { background:var(--accent); }
+.ind-head { color:#fff; padding:0 4px 8px; } .ind-head h1 { font-size:28px; font-weight:500; letter-spacing:-.02em; margin:4px 0; } .ind-head p { margin:0 0 16px; font-size:15px; }
+.ind-track.big span { text-align:center; font-size:11.5px; color:rgba(255,255,255,.9); } .ind-track.big i { height:8px; margin-bottom:7px; background:rgba(255,255,255,.3); } .ind-track.big .on i { background:#fff; } .ind-track.big .now { font-weight:700; color:#fff; }
+.ind-sig { padding:12px 0; border-top:1px solid var(--line); } .ind-sig:first-of-type { margin-top:10px; } .ind-sig:last-child { padding-bottom:0; } .ind-sig p { margin:4px 0; } .ind-sig b { font-size:15px; }
+.ti-layers { background:var(--g2); }

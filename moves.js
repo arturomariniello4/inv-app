@@ -211,6 +211,7 @@ function moreView() {
   const row = (go, t, sub, ic) => `<button class="row" data-go="${go}"><i class="ti ti-${ic}">${icon(ic)}</i><span><div class="t">${t}</div><div class="muted">${sub}</div></span><span class="chev">›</span></button>`;
   view().innerHTML = bar("More") + `<div class="wrap">
     ${row("ideas", "Research", "Every company ranked from its filings, and the Radar", "search")}
+    ${row("industries", "Industries", "Which are still early, growing or crowded", "layers")}
     ${row("reports", "Calendar and reports", "Past briefings, past days and Saturday reports", "cal")}
     ${row("settings", "Settings", "Notifications, watchlist, schedule, delivery log", "gear")}</div>`;
 }

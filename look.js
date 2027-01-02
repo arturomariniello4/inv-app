@@ -12,6 +12,7 @@ const ICON = {
   coins: '<ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v5.5c0 1.7 3.100 3 7 3s7-1.3 7-3V6.5M5 12v5.5c0 1.7 3.100 3 7 3s7-1.3 7-3V12"/>',
   cal: '<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>',
   news: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M7 9h7M7 12h7M7 15h4"/>',
+  layers: '<path d="M12 4l8.5 4.5L12 13 3.5 8.500z"/><path d="M4 12.500l8 4.300 8-4.300M4 16.300l8 4.200 8-4.200"/>',
   globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/>',
   bank: '<path d="M4 10l8-5 8 5zM6 10v7M10 10v7M14 10v7M18 10v7M4 19.5h16"/>',
   bars: '<path d="M9 5h6l1.5 5h-9zM4.5 13h6L12 18.5H3zM13.5 13h6l1.5 5.5h-9z"/>',
