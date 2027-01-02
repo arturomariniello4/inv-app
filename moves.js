@@ -40,8 +40,9 @@ function mvRow(m) {
   const pl = m.k === "core" && m.mv === "BUY" ? planFor(movesLatest(), m.i) : null;    // plan.js: euros and day
   const meta = [mvEntry(m), pl ? `€${pl.eur} of each €${pl.of} · next ${planDate(pl.next)}` : size, "Confidence " + m.c, m.p ? "paper" : ""]
     .filter(Boolean).join(" · ");
-  return `<button class="mrow" data-move="${esc(m.i)}">${mvChip(m.mv)}<span>
-    <div class="t">${esc(m.n)}${m.tk ? ` <span class="tk">${esc(m.tk.t)}</span>` : ""} <span class="muted">${esc(mvSub(m))}</span></div>
+  return `<button class="mrow" data-move="${esc(m.i)}" data-kind="${(MV[m.mv] || ["", "hold"])[1]}">${avatar(m.i, m.n)}<span>
+    <div class="t"><span class="nm">${esc(m.n)}</span>${mvChip(m.mv)}</div>
+    <div class="idl">${m.tk ? `<span class="tk">${esc(m.tk.t)}</span>` : ""}<span class="muted">${esc(mvSub(m))}</span></div>
     <div class="why">${esc(m.l)}</div>
     <div class="muted">${esc(meta)}${m.nw ? ` · <span class="newsdot">${m.nw.length} in the news</span>` : ""}</div>
     ${m.ch ? `<div class="chg">Changed: was ${esc(m.ch.f || "new")} · ${esc(when(m.ch.at))}</div>` : ""}</span></button>`;
@@ -58,20 +59,31 @@ function movesView() {
   }
   const by = Object.fromEntries(d.m.map((m) => [m.i, m]));
   const k = d.mk || {}, gauges = [];
-  if (k.world_vs_sma200 != null) gauges.push(`World ${k.world_vs_sma200 >= 0 ? "above" : "below"} its 200-day (${(k.world_vs_sma200 * 100).toFixed(1)}%)`);
-  if (k.vix_close != null) gauges.push(`VIX ${k.vix_close.toFixed(1)}${k.vix_close < 25 ? " calm" : " nervous"}`);
-  if (k.hy_oas_chg_3m != null) gauges.push(`credit spreads ${k.hy_oas_chg_3m >= 1 ? "widening" : "steady"}`);
-  else if (k.hy_proxy_3m != null) gauges.push(`credit ${k.hy_proxy_3m <= -0.035 ? "stressed" : "steady"}`);
+  const g = (name, val, word, cls) => gauges.push(`<div class="gz ${cls}"><span>${name}</span><b>${esc(val)}</b><small>${word}</small></div>`);
+  if (k.world_vs_sma200 != null) g("World vs 200-day", `${k.world_vs_sma200 >= 0 ? "+" : "−"}${Math.abs(k.world_vs_sma200 * 100).toFixed(1)}%`, k.world_vs_sma200 >= 0 ? "above" : "below", k.world_vs_sma200 >= 0 ? "good" : "bad");
+  if (k.vix_close != null) g("Fear index (VIX)", k.vix_close.toFixed(1), k.vix_close < 25 ? "calm" : "nervous", k.vix_close < 25 ? "good" : "bad");
+  if (k.hy_oas_chg_3m != null) g("Credit spreads", `${k.hy_oas_chg_3m >= 0 ? "+" : "−"}${Math.abs(k.hy_oas_chg_3m).toFixed(1)} pt`, k.hy_oas_chg_3m >= 1 ? "widening" : "steady", k.hy_oas_chg_3m >= 1 ? "bad" : "good");
+  else if (k.hy_proxy_3m != null) g("Credit", `${k.hy_proxy_3m >= 0 ? "+" : "−"}${Math.abs(k.hy_proxy_3m * 100).toFixed(1)}%`, k.hy_proxy_3m <= -0.035 ? "stressed" : "steady", k.hy_proxy_3m <= -0.035 ? "bad" : "good");
   const mood = (d.mood && d.mood.t) || gauges.length ? `<div class="mood-box">${d.mood && d.mood.t ? `<b>${esc(d.mood.t)}</b>` : ""}
-    ${d.mood && d.mood.l ? `<div>${esc(d.mood.l)}</div>` : ""}${gauges.length ? `<div class="gauges">Market: ${esc(gauges.join(" · "))}</div>` : ""}${k.hy_oas_chg_3m != null ? `<div class="muted fine">Credit spread data (grade A, FRED): this product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.</div>` : ""}</div>` : "";
+    ${d.mood && d.mood.l ? `<div>${esc(d.mood.l)}</div>` : ""}${gauges.length ? `<div class="gzs">${gauges.join("")}</div>` : ""}${k.hy_oas_chg_3m != null ? `<div class="muted fine">Credit spread data (grade A, FRED): this product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.</div>` : ""}</div>` : "";
   const paper = d.pu ? `<p class="paper">Paper trading until ${esc(new Date(d.pu).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }))}:
     every Buy is followed in the paper portfolio first.</p>` : "";
   const tr = d.tr ? trackBox(d.tr) : "";
   const sp = d.sp ? spreadBox(d.sp) : "";
   const secs = d.s.filter(([, , ids]) => ids.length).map(([id, title, ids]) => `<section class="msec">
     <div class="msec-h"><span>${esc(title)}</span><span>${ids.length}</span></div>${ids.map((i) => by[i] ? mvRow(by[i]) : "").join("")}</section>`).join("");
-  view().innerHTML = `<div class="mhead"><div class="muted">${esc(mvTime(d.u))}</div><h1>Your moves</h1></div>`
-    + setupBanner() + `<div class="wrap">${mood}${paper}${planBox(d)}${tr}${secs}${sp}${secs ? "" : '<p class="muted">Nothing to do today.</p>'}
+  // The top: the next buying day and its amount (plan.js), or how many moves ask for something, and the shortcuts.
+  const pl = planOf(d), todo = d.m.filter((m) => !["WAIT", "HOLD"].includes(m.mv)).length;
+  const hero = `<div class="mhead hero"><div class="hbar"><div><h1>Your moves</h1><div class="hl fineh">Checked ${esc(mvTime(d.u))}</div></div><button class="hbtn" data-go="settings" aria-label="Settings">${icon("gear")}</button></div>
+    <div class="hmid"><div class="hl">${pl ? `Next buy · ${esc(planDate(pl.dates[0]))}${planPaper(pl.dates[0], d.pu) ? " · on paper" : ""}` : "To do"}</div>
+      <b class="hbig">${pl ? "€" + pl.eur.toLocaleString("en-GB") : todo}</b>
+      <div class="hpill">${pl ? `${pl.rows.filter(([, e]) => e).length} funds${pl.set ? "" : " · example amount"}` : "moves"}</div></div>
+    ${actions([["plan", "Plan", 'data-jump="section.plan"'], ["chart", "Prices", 'data-go="portfolio"'], ["search", "Research", 'data-go="ideas"'], ["bell", "Alerts", 'data-go="alerts"']])}</div>`;
+  const kinds = [["all", "All"], ["buy", "Buy"], ["sell", "Sell"], ["hold", "Hold"], ["wait", "Wait"]].map(([k, t]) =>
+    [k, t, k === "all" ? d.m.length : d.m.filter((m) => (MV[m.mv] || ["", "hold"])[1] === k).length]).filter(([, , n]) => n);
+  const filter = secs ? `<div class="mfil">${kinds.map(([k, t, n]) => `<button data-mfilter="${k}" class="f-${k}${k === "all" ? " on" : ""}">${t} <i>${n}</i></button>`).join("")}</div>` : "";
+  view().innerHTML = hero
+    + setupBanner() + `<div class="wrap">${planBox(d)}${filter}${secs}${mood}${paper}${tr}${sp}${secs ? "" : '<p class="muted">Nothing to do today.</p>'}
     <p class="muted note">Advice only. The app never trades; you place every order.</p></div>`;
 }
 
@@ -84,7 +96,7 @@ function moveCard(id) {
     <span class="muted">${esc([g && g.length === 1 ? "grade " + g : "", dt].filter(Boolean).join(" · "))}</span></li>`).join("");
   const sub = [mvSub(m), m.sh != null ? mvPct(m.sh) + " of your growth pot" : ""].filter(Boolean).join(" · ");
   view().innerHTML = `<div class="bar"><button class="back" data-go="moves">‹ Your moves</button></div><div class="wrap">
-    <div class="mtitle">${mvChip(m.mv, true)}<div><h1>${esc(m.n)}</h1><div class="muted">${esc(sub)}</div></div></div>
+    <div class="mtitle">${avatar(m.i, m.n, "xl")}<div><h1>${esc(m.n)}</h1><div class="muted">${esc([m.tk && m.tk.t, sub].filter(Boolean).join(" · "))}</div></div>${mvChip(m.mv, true)}</div>
     ${m.ch ? `<div class="chg">Changed: was ${esc(m.ch.f || "new")} · ${esc(when(m.ch.at))}</div>` : ""}
     <div class="mbox"><h3>In one line</h3><p>${esc(m.l)}</p></div>
     ${whyNowBox(m)}
@@ -196,11 +208,11 @@ function trackBox(t) {
 
 // More: everything that is not a move, one tap away.
 function moreView() {
-  const row = (go, t, sub) => `<button class="row" data-go="${go}"><span><div class="t">${t}</div><div class="muted">${sub}</div></span><span class="chev">›</span></button>`;
+  const row = (go, t, sub, ic) => `<button class="row" data-go="${go}"><i class="ti ti-${ic}">${icon(ic)}</i><span><div class="t">${t}</div><div class="muted">${sub}</div></span><span class="chev">›</span></button>`;
   view().innerHTML = bar("More") + `<div class="wrap">
-    ${row("ideas", "Research", "Every company ranked from its filings, and the Radar")}
-    ${row("reports", "Calendar and reports", "Past briefings, past days and Saturday reports")}
-    ${row("settings", "Settings", "Notifications, watchlist, schedule, delivery log")}</div>`;
+    ${row("ideas", "Research", "Every company ranked from its filings, and the Radar", "search")}
+    ${row("reports", "Calendar and reports", "Past briefings, past days and Saturday reports", "cal")}
+    ${row("settings", "Settings", "Notifications, watchlist, schedule, delivery log", "gear")}</div>`;
 }
 
 // News: the briefing, alerts and calendar under one tab, switched at the top.

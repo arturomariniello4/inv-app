@@ -64,7 +64,7 @@ function planFor(d, id) {
 function planBox(d) {
   const p = planOf(d);
   if (!p) return "";
-  const rows = p.rows.map(([m, e]) => `<button class="bprow" data-move="${esc(m.i)}"><b class="peur">€${e.toLocaleString("en-GB")}</b>
+  const rows = p.rows.map(([m, e]) => `<button class="bprow" data-move="${esc(m.i)}">${avatar(m.i, m.n)}<b class="peur">€${e.toLocaleString("en-GB")}</b>
     <span><span class="tkbig">${esc(m.tk ? m.tk.t : m.n)}</span><span class="muted">${esc([m.n, m.tk && m.tk.x].filter(Boolean).join(" · "))}</span></span><span class="chev">›</span></button>`).join("");
   const days = p.dates.map((x) => `<li><b>${esc(planDate(x, true))}</b> <span class="muted">${planPaper(x, d.pu) ? "on paper" : "real money, once you have a salary"}</span></li>`).join("");
   const names = (once) => p.rows.filter(([m]) => m.ls && (m.ls.m === "at once") === once).map(([m]) => m.tk ? m.tk.t : m.n).join(", ");
@@ -74,8 +74,9 @@ function planBox(d) {
     <div class="pin"><label>Each month <span class="peuro">€<input data-plan="eur" type="number" inputmode="numeric" min="1" step="1" value="${p.eur}"></span></label>
       <label>Buying day <select data-plan="day">${opts}</select></label></div>
     ${p.set ? "" : `<p class="muted">€${PLAN.eur} is an example. Type what you put in your growth pot each month; it stays on this phone.</p>`}
+    <div class="alloc" aria-hidden="true">${p.rows.filter(([, e]) => e).map(([m, e]) => `<i class="${(avatar(m.i, m.n).match(/\bk\d/) || ["k0"])[0]}" style="flex:${e}"></i>`).join("")}</div>
     <div class="bprows">${rows}</div>
-    <h4>When</h4><ul>${days}</ul>
+    <h4>When</h4><ul class="pdays">${days}</ul>
     ${once || steps ? `<h4>A larger sum</h4><p>${once ? `At once: ${esc(once)}.` : ""} ${steps ? `In 3 monthly steps: ${esc(steps)}.` : ""}</p>` : ""}
     <p class="muted">Search the ticker on Trading 212 and place each order yourself. New money goes first to the part furthest under its target.</p></section>`;
 }

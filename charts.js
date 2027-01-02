@@ -179,10 +179,10 @@ function pricesList() {
   const rows = c.a.map((a) => {
     const { ts, ys } = chAsset(a), from = ts.at(-1) - 92 * DAY;
     const k = ts.findIndex((t) => t >= from), chg = ys.at(-1) / ys[k] - 1;
-    return `<button class="crow" data-move="${esc(a.i)}"><span><b>${esc(a.n)}</b>${a.tk ? ` <span class="tk">${esc(a.tk)}</span>` : ""}</span>
+    return `<button class="crow" data-move="${esc(a.i)}">${avatar(a.i, a.n)}<span><b>${esc(a.n)}</b>${a.tk ? ` <span class="tk">${esc(a.tk)}</span>` : ""}</span>
       ${spark(ts.slice(k), ys.slice(k))}<span class="cv"><b>${esc(chPrice(ys.at(-1), a.cur))}</b><span class="${chg >= 0 ? "up" : "down"}">${esc(chPct(chg))} 3M</span></span></button>`;
   }).join("");
-  return `<div class="isec"><h4>Prices <span>last 3 months · tap for the chart</span></h4><div class="box">${rows}</div></div>`;
+  return `<div class="isec" id="pf-prices"><h4>Prices <span>last 3 months · tap for the chart</span></h4><div class="box">${rows}</div></div>`;
 }
 
 // ---- The price chart on a move card -------------------------------------------------------------

@@ -42,7 +42,7 @@ function portfolioView() {
   const names = st.names || {};
   const scen = Object.entries(st.by || {}).map(([k, v]) => `<div class="kv"><span>${esc(names[k] || k)}</span>
     <span class="${v > st.limit ? "down" : ""}">−${ppct(v)}</span></div>`).join("");
-  const pos = (p.pos || []).map((r) => `<div class="prow">
+  const pos = (p.pos || []).map((r) => `<div class="prow">${avatar(r.t, r.n)}
       <div><b>${esc(r.n)}</b> <span class="tk">${esc(r.t)}</span>
         <div class="pm">${r.ns ? '<span class="rtag lo">Not sorted yet</span>' : ""}<span class="rtag ${r.sl === "satellite" ? "lo" : "me"}">${esc(SLEEVE[r.sl] || r.pot || "–")}</span>${esc(CLASS[r.c] || r.c || "")}${r.pot && r.pot !== "growth" ? " · " + esc(r.pot) + " pot" : ""}</div></div>
       <div class="pv2"><b>${pfMoney(r.v, cur)}</b><span>${r.w != null ? ppct(r.w) + " of growth" : ""}</span></div></div>`).join("")
@@ -56,13 +56,14 @@ function portfolioView() {
       <div class="v">${m.v == null ? "n/a" : ppct(m.v, m.k === "cost" ? 2 : 1)}<br><span class="a">${esc(t)}</span></div></div>`; }).join("");
   const pots = p.pots || {};
   view().innerHTML = bar("Portfolio") + `
-    <p class="sub">${esc(p.acct === "demo" ? "Trading 212 practice account" : "Trading 212")} · read only · as of ${esc(when(p.at))}</p>
+    <p class="sub onsky">${esc(p.acct === "demo" ? "Trading 212 practice account" : "Trading 212")} · read only · as of ${esc(when(p.at))}</p>
     ${p.stale ? '<div class="banner">This snapshot is more than 3 days old: the link may have stopped. Check the hourly run.</div>' : ""}
     <button class="phero" data-pf-hide>
       <span class="kicker">Account value</span><b>${pfMoney(p.total, cur)}</b>
       <span class="muted">Cash ${pfMoney(p.cash, cur)} · tap to ${pfHide ? "show" : "hide"} amounts</span></button>
+    ${actions([["eye", pfHide ? "Show" : "Hide", "data-pf-hide"], ["shield", "Stress", 'data-jump="#pf-stress"'], ["coins", "Positions", 'data-jump="#pf-pos"'], ["chart", "Prices", 'data-jump="#pf-prices"']])}
     ${charts}
-    <div class="isec"><h4>Stress check <span>growth pot, worse scenario</span></h4>
+    <div class="isec" id="pf-stress"><h4>Stress check <span>growth pot, worse scenario</span></h4>
       <div class="box pbox ${over ? "over" : ""}">
         <div class="pbig"><b class="${over ? "down" : ""}">−${ppct(st.loss)}</b><span>${over
           ? `above your ${ppct(st.limit, 0)} limit: new buys that add risk are blocked or resized`
@@ -80,7 +81,7 @@ function portfolioView() {
     <div class="isec"><h4>Mix of the growth pot <span>${pfMoney(p.growth, cur)}</span></h4>
       <div class="pmix">${mixbar}</div><div class="pkey">${mixkey}</div></div>
     ${(p.ns || []).length ? `<div class="banner">Not sorted into a pot yet: ${esc(p.ns.join(", "))}. Counted as speculative shares until you add them to the broker map.</div>` : ""}
-    <div class="isec"><h4>Positions <span>${(p.pos || []).length}</span></h4><div class="box">${pos}</div></div>
+    <div class="isec" id="pf-pos"><h4>Positions <span>${(p.pos || []).length}</span></h4><div class="box">${pos}</div></div>
     <div class="isec"><h4>Pots <span>account value split</span></h4><div class="box">
       ${["emergency", "deposit", "growth"].map((k) => `<div class="kv"><span>${k[0].toUpperCase() + k.slice(1)}</span><span>${pfMoney(pots[k], cur)}</span></div>`).join("")}
       </div></div>

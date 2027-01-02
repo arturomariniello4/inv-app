@@ -38,11 +38,11 @@
   let quiet = false, lastHash = null, tapAt = 0;
   document.addEventListener("click", (e) => { if (e.target.closest(NAV)) tapAt = Date.now(); }, true);
 
-  const ITEMS = [".mood-box", ".paper", ".msec-h", ".mrow", ".mbox", ".mtitle", ".chg", ".newstabs", ".mood", ".tiles .tile",
+  const ITEMS = [".acts button", ".mfil", ".mood-box", ".paper", ".msec-h", ".mrow", ".mbox", ".mtitle", ".chg", ".newstabs", ".mood", ".tiles .tile",
     ".sline", ".abox", ".duo > *", ".full", ".lead", ".item", ".row", ".group", ".phero", ".isec", ".box", ".card", ".rrow",
     ".dayline", ".cal", ".banner", ".empty", ".acard > *", ".grades", ".hero2", ".note2", ".seg3", ".rhead", ".idsnap", ".sec"].join(",");
-  const HEADS = ".mhead h1, .mood h1, .mtitle h1, .acard h2, .lead h2, .hero2 h2, .rhead h2, .idsnap h2, .empty h2, .bar h1";
-  const FIGURES = ".phero b, .pbig b, .tile b, .grades b, .rk b";
+  const HEADS = ".hmid .hl, .mood h1, .mtitle h1, .acard h2, .lead h2, .hero2 h2, .rhead h2, .idsnap h2, .empty h2, .bar h1";
+  const FIGURES = ".hbig, .phero b, .pbig b, .tile b, .grades b, .rk b";
   const BARS = ".pg i, .meter i, .pmix i, .cbar i.f, .stt td i";
   const CHIPS = ".mrow .mv, .mtitle .mv, .mchip";
 
@@ -126,7 +126,7 @@
   }).observe(document.getElementById("view"), { childList: true });
 
   // ---- SpotlightCard: a touch lights the card where the finger is and presses it in ----------------
-  const PRESS = ".mrow,.card,.row,.sline,.sbox,.abox,.dayline,.fb-b,.btn,.full,.rrow,.phero,.grid button.d,.newstabs button,.seg3 button,.back";
+  const PRESS = ".acts button,.hbtn,.mfil button,.mrow,.card,.row,.sline,.sbox,.abox,.dayline,.fb-b,.btn,.full,.rrow,.phero,.grid button.d,.newstabs button,.seg3 button,.back";
   let pressed = null;
   function release() {
     const el = pressed;
@@ -179,6 +179,10 @@
   window.motion = {
     quiet(on) { quiet = on; },
     finish() { if (g) g.globalTimeline.getChildren(true, true, false).forEach((t) => t.progress(1)); },   // before a screen is copied
+    glide(el) {                                                                    // look.js: a shortcut to a part of this screen
+      if (lenis) lenis.scrollTo(el, { duration: 0.8, offset: -60, easing: (t) => 1 - Math.pow(1 - t, 4) });
+      else window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 60);
+    },
     pauseScroll() { if (lenis) lenis.stop(); },
     resumeScroll() { if (lenis) { lenis.start(); settleScroll(); } },
     settings() {

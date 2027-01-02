@@ -40,6 +40,10 @@ account value to hide amounts.
 Your buying plan (`plan.js`) opens the Moves tab: euros per fund, the Trading 212 ticker and the next buying days.
 The monthly amount and the buying day are typed on the phone and never leave it.
 
+The look (`look.css`, `look.js`): each tab has its own colours behind the top, one big figure, round shortcuts,
+round pictures for funds and companies, soft cards and a floating tab bar. It only restyles the screens; no data is
+read or changed there.
+
 Charts (`charts.js`): the Portfolio tab opens with a line chart of the paper portfolio's gain or loss
 since paper trading began (24 Nov 2026), drawn against the same money in the World ETF, and can switch to
 the real Trading 212 account value from the read-only snapshots. Below it, every name on Your moves has a

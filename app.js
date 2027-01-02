@@ -399,6 +399,10 @@ const TAB_OF = { moves: "moves", move: "moves", portfolio: "portfolio", today: "
   alerts: "today", reports: "today", day: "today", more: "more", ideas: "more", idea: "more", radar: "more", settings: "more" };
 function navOn(screen) {
   const t = TAB_OF[screen] || null;
+  document.body.dataset.tab = t || "today";                // look.css: each tab has its own colours
+  document.body.dataset.screen = screen || "open";
+  const th = { moves: "#3a40c4", portfolio: "#006b50", today: "#b84e00", more: "#005f96" }[t || "today"];
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.content = th; });
   document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === t));
 }
 
