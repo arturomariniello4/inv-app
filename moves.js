@@ -96,7 +96,8 @@ function moveCard(id) {
     <div class="mbox"><h3>Why not</h3>${list(m.yn)}</div>
     <div class="mbox"><h3>How much</h3><div class="kv"><span>Size</span><b>${esc(m.ls ? (m.sz || "").split(";")[0] : (m.sz || "n/a"))}</b></div>
       ${planRows(m)}
-      ${m.p ? '<div class="kv"><span>Paper first</span><span>yes, until month 3</span></div>' : ""}</div>
+      ${m.p ? '<div class="kv"><span>Paper first</span><span>yes, until month 3</span></div>' : ""}
+      ${costRow(m)}</div>
     ${gates ? `<div class="mbox"><h3>Rules checked</h3>${gates}</div>` : ""}
     ${m.ci ? `<div class="mbox"><h3>What would change this</h3><p>${esc(m.ci)}</p></div>` : ""}
     <div class="mbox"><h3>Evidence · confidence ${esc(m.c)}</h3><ul>${ev}</ul></div>
@@ -124,6 +125,14 @@ function whyNowBox(m) {
     <h4>Since ${esc(pd || "the last list")}</h4><ul>${(w.s || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
     <h4>Next dated event</h4>${next ? `<ul>${next}</ul>` : '<p class="muted">Nothing dated in the next 3 weeks.</p>'}
     <h4>Wait or act?</h4><p>${esc(w.w)}</p></div>`;
+}
+
+// Cost against gain (Medallion step 6): a buy and a later sell, against the expected gain. Shown only when not zero.
+function costRow(m) {
+  const c = m.co;
+  if (!c) return "";
+  return `<div class="kv"><span>Trading cost</span><b class="${c.f ? "no" : ""}">${(c.t * 100).toFixed(2)}% round trip</b></div>
+    <p class="muted costl">${esc(c.l)}${c.a ? " " + esc(c.a) + "." : ""}</p>`;
 }
 
 // In the news: only confirmed reports (official source, two outlets or the company's own filing). News alone never
